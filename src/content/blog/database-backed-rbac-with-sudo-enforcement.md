@@ -1,7 +1,7 @@
 ---
 pr: "https://github.com/giacchetta/ansina/pull/29"
-slug: database-backed-rbac-with-sudo-enforcement
-title: "Engineering Database-Backed RBAC with Sudo Enforcement"
+slug: ansina-database-backed-rbac-with-sudo-enforcement
+title: "Ansina: Engineering Database-Backed RBAC with Sudo Enforcement"
 description: "Ansina now ships database-backed RBAC, route-coverage enforcement, sudo step-up authentication, and a guarded management API."
 date: 2026-09-04
 authors: [giacchetta]

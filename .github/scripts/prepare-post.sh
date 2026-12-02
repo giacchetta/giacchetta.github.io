@@ -32,6 +32,16 @@
 # inject a script-computed `pr: "https://github.com/<source_repo>/pull/<N>"`
 # right after the opening `---` fence.
 #
+# PROJECT PREFIX (SEO): the slug and the frontmatter `title:` are forced to
+# carry the source repo's name — slug `<repo>-...`, title `<Repo>: ...` (e.g.
+# giacchetta/ansina -> `ansina-...` / `Ansina: ...`) — so search engines tie
+# each post to its project. The model is told to do this (system prompt), but
+# like `pr:` it is enforced here, since the model gets it wrong sometimes. A
+# standalone repo-name token elsewhere in the slug is moved to the front
+# (`building-ansina-x` -> `ansina-building-x`). The frontmatter `slug:` line is
+# rewritten to match the final slug (and inserted if missing), so file name
+# and frontmatter can't drift apart.
+#
 # Inputs (env):
 #   RESPONSE_FILE  — path to the model response (from actions/ai-inference output)
 #   PR_TITLE       — the PR title (from gather; slug fallback + commit msg)
@@ -134,6 +144,48 @@ else
     SLUG="pr-${PR_NUMBER}"
   fi
   echo "::notice::No usable frontmatter slug; falling back to PR-title slug '${SLUG}'."
+fi
+
+# --- Project prefix: slug `<repo>-...`, title `<Repo>: ...` -----------------
+PROJECT_SLUG="$(printf '%s' "${SOURCE_REPO##*/}" | tr '[:upper:]' '[:lower:]' \
+  | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-*//; s/-*$//')"
+if [ -n "$PROJECT_SLUG" ]; then
+  PROJECT_NAME="$(printf '%s' "${PROJECT_SLUG:0:1}" | tr '[:lower:]' '[:upper:]')${PROJECT_SLUG:1}"
+  case "$SLUG" in
+    "${PROJECT_SLUG}-"*) ;;
+    *)
+      # Drop any standalone project token, then prepend the prefix.
+      REST="$(printf '%s' "-${SLUG}-" | sed "s/-${PROJECT_SLUG}-/-/g; s/-${PROJECT_SLUG}-/-/g; s/--*/-/g; s/^-*//; s/-*$//")"
+      NEW_SLUG="${PROJECT_SLUG}${REST:+-${REST}}"
+      echo "::notice::Slug '${SLUG}' -> '${NEW_SLUG}' (project prefix)."
+      SLUG="$NEW_SLUG"
+      ;;
+  esac
+
+  # Rewrite/insert frontmatter slug, and prefix the title if it lacks the name.
+  CONTENT="$(printf '%s\n' "$CONTENT" | awk -v slug="$SLUG" -v pname="$PROJECT_NAME" -v pslug="$PROJECT_SLUG" '
+    function lc(x) { return tolower(x) }
+    NR==1 && /^---[[:space:]]*$/ { print; in_fm=1; next }
+    in_fm && /^---[[:space:]]*$/ {
+      if (!seen_slug) print "slug: " slug
+      in_fm=0; print; next
+    }
+    in_fm && /^slug:/ { print "slug: " slug; seen_slug=1; next }
+    in_fm && /^title:/ {
+      val=$0; sub(/^title:[[:space:]]*/, "", val)
+      q=""
+      if (val ~ /^"/) { q="\""; sub(/^"/, "", val) }
+      else if (val ~ /^\x27/) { q="\x27"; sub(/^\x27/, "", val) }
+      probe=lc(val); gsub(/[^a-z0-9]+/, "-", probe)
+      if (index("-" probe "-", "-" pslug "-") == 0) {
+        val=pname ": " val
+        # An unquoted scalar containing ": " is invalid YAML -> quote it.
+        if (q == "") { gsub(/\\/, "\\\\", val); gsub(/"/, "\\\"", val); val="\"" val "\""}
+      }
+      print "title: " q val; next
+    }
+    { print }
+  ')"
 fi
 
 TITLE="$PR_TITLE"

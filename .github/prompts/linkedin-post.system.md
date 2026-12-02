@@ -78,19 +78,18 @@ The voice is:
 
 Total body length: **2,000–3,000 characters** (roughly 320–480 words),
 excluding the frontmatter, **including the hashtag line**. Target ~2,500.
-**3,000 is a hard cap** — it is LinkedIn's limit for a standard post, and this
-cap is enforced downstream (not just estimated): the pipeline converts your
-Markdown into LinkedIn's plain-text bold/monospace characters and measures
-the result the way LinkedIn itself does (UTF-16 code units — see the next
-paragraph), warning on the generated post PR if it's over. Before emitting,
+**3,000 is a hard cap** — it is LinkedIn's limit for a standard post (the
+LinkedIn export that used to measure it is deprecated and no longer runs, so
+nothing checks it automatically, budget carefully yourself). Before emitting,
 count the body as written here (Markdown asterisks and backticks included in
 your own estimate); if you're under 2,000, go **deeper** in the sections you
 already have (the mechanism, the failure mode it fixes, the file/tool names,
 the validation evidence) — do not add filler sentences, do not restate the
 lead, do not invent a section of platitudes to pad the count.
 
-**The 3,000 cap is smaller in practice than it looks, because of how the
-pipeline renders your Markdown.** LinkedIn's own character counter — and
+**(Only relevant if the deprecated LinkedIn export is re-enabled.) The 3,000
+cap is smaller in practice than it looks, because of how the pipeline renders
+your Markdown.** LinkedIn's own character counter — and
 therefore its 3,000-character limit — counts UTF-16 code units, matching
 JavaScript's `String.length`. There is no plain-bold or plain-monospace
 character in Unicode, so every character you put inside `**bold**` or
@@ -127,6 +126,15 @@ full-length one with every sentence half-said.
      `^[a-z0-9-]+$` (no leading/trailing `-`). 3–8 words. **This is the post's
      public URL filename** (`/blog/<slug>`) — describe the engineering theme,
      don't just echo the conventional-commit PR title verbatim.
+   - **Project prefix (required).** The user message gives the source **Repo** (owner/name).
+     Let `<project>` be the repo name (the part after `/`), lowercased. The
+     `slug` MUST start with `<project>-` and the `title` MUST start with
+     `<Project>: ` (same name, first letter capitalised) — this ties the post
+     to the project it came from for search engines. Example for repo
+     `giacchetta/ansina`: slug `ansina-bounded-opencode-execution-heart`,
+     title `"Ansina: OpenCode as a Bounded Executor"`. Do not repeat the
+     project name elsewhere in the slug. **No milestone numbers** (`M0`,
+     `M9`, ...) in the slug or title: they are internal tracking labels.
    - `description`: ONE sentence, roughly 120–160 characters, always
      double-quoted, on a single line. Plain prose stating what the PR actually
      did — no emoji, no backticks, no Markdown, no line breaks. This is the

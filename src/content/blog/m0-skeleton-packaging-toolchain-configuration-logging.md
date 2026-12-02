@@ -1,6 +1,6 @@
 ---
-slug: "m0-skeleton-packaging-toolchain-configuration-logging"
-title: "M0 skeleton: packaging & toolchain, layered configuration, and structured logging"
+slug: ansina-skeleton-packaging-toolchain-configuration-logging
+title: "Ansina Skeleton: packaging & toolchain, layered configuration, and structured logging"
 description: "Laid the M0 foundations: reproducible packaging & Makefile workflows, a layered TOML configuration system, and structured logging plus an error taxonomy for predictable observability."
 date: 2026-08-19
 authors: [giacchetta]

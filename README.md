@@ -67,6 +67,7 @@ An English-only professional portfolio built with **Astro 7**, featuring a moder
 │       ├── seo.js                  # schema.org JSON-LD builders consumed by Layout.astro
 │       └── skills.js               # single reader of credentials.json — id/label resolution, tech_stack ↔ credential reverse index
 ├── public/og.png                   # Site-wide social share image (1200×630)
+├── public/_redirects               # Cloudflare Pages 301s for renamed blog slugs
 ├── astro.config.mjs
 ├── package.json
 └── tsconfig.json
@@ -106,7 +107,7 @@ An English-only professional portfolio built with **Astro 7**, featuring a moder
 ## Content Collections
 
 ### `blog`
-Blog posts rendered as full Markdown (title, date, authors, tags). Listed newest-first on `/blog/` as summaries (title, tags, description, "Read more"); the full text lives only at each `/blog/[slug]/` permalink. Ansina-repo posts link back to `/ansina/`. Always set a frontmatter `description` — it becomes the page's meta description; without one it falls back to an auto-generated excerpt rather than the site-wide default.
+Blog posts rendered as full Markdown (title, date, authors, tags). Listed newest-first on `/blog/` as summaries (title, tags, description, "Read more"); the full text lives only at each `/blog/[slug]/` permalink. Ansina-repo posts link back to `/ansina/`. Auto-generated posts (the `post-on-merge` pipeline) get the source repo's name prepended to their slug and title (`ansina-…` / `Ansina: …`) for SEO; the old LinkedIn-text PR comment is deprecated. Renamed slugs need a 301 in `public/_redirects`. Always set a frontmatter `description` — it becomes the page's meta description; without one it falls back to an auto-generated excerpt rather than the site-wide default.
 
 ### `ansina`
 Remote collection: the `giacchetta/ansina` README, fetched with `fetch` from raw.githubusercontent.com on every build and rendered at `/ansina/`. A failed fetch fails the build. The page adds its own intro, a text caption under the diagram, a list of related Ansina posts and `SoftwareSourceCode` JSON-LD. Relative links are rewritten to GitHub; the mermaid diagram renders client-side (pinned mermaid.js from jsDelivr, lazy-loaded, this page only).

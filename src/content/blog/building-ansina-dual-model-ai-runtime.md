@@ -1,5 +1,5 @@
 ---
-slug: "building-ansina-dual-model-ai-runtime"
+slug: ansina-building-dual-model-ai-runtime
 title: "Building Ansina: A Blueprint for a Deterministic, Dual-Model AI Runtime"
 description: "Building Ansina: Designing a lean, provable AI agent runtime built from the ground up on Python ≥ 3.14: introducing the architecture blueprint for Ansina"
 date: 2026-08-16

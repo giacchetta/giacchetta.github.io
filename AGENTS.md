@@ -70,6 +70,8 @@ src/
 
 `public/og.png` (1200×630, outside `src/`) is the site-wide social share image referenced by `Layout.astro`.
 
+`public/_redirects` holds Cloudflare Pages 301 redirects. **Whenever a published blog slug changes, add a 301 there** (trailing-slash, no-slash and `.md` forms) so old URLs keep their SEO value; Astro's `redirects` config only emits meta-refresh stubs, so it isn't used for this.
+
 ### Page Rendering Flow
 
 ```
@@ -135,9 +137,9 @@ The table alignment relies on literal space-padding rendered inside a `<pre>`; w
 Defined in `src/content.config.ts`. There are four collections. All collections support a `draft` field (boolean, default `false`); draft entries are filtered out in `getStaticPaths` (all `[slug]` routes), `getAllPages()`, and `getBlogPosts()`, so they are not published as pages or listed anywhere.
 
 ### `blog`
-Blog posts (`.md` files under `src/content/blog/`), populated both manually and by a CI pipeline that auto-generates a post per merged PR in other ("lab"/PoC) repos. The pipeline itself is a reusable GitHub Actions workflow hosted in this repo (`.github/workflows/post-on-merge.yml`), invoked by those repos via `uses:` — see `.github/post-on-merge.md` for the caller contract, inputs/secrets, and idempotency rules. Frontmatter fields:
+Blog posts (`.md` files under `src/content/blog/`), populated both manually and by a CI pipeline that auto-generates a post per merged PR in other ("lab"/PoC) repos. The pipeline itself is a reusable GitHub Actions workflow hosted in this repo (`.github/workflows/post-on-merge.yml`), invoked by those repos via `uses:` — see `.github/post-on-merge.md` for the caller contract, inputs/secrets, and idempotency rules. The "LinkedIn-ready text" PR comment was **deprecated (2026-12-02)** because LinkedIn bans AI-generated posts; `to-linkedin.py` and `comment-linkedin.sh` are kept but no longer wired into the workflow. Frontmatter fields:
 - `title` (required string)
-- `slug` (optional string) — when present, this becomes the entry's `id`/URL slug instead of the filename (Astro's glob loader default). Files keep a date-prefixed name (e.g. `2026-08-11-....md`) for readability; the route comes from `slug`.
+- `slug` (optional string) — when present, this becomes the entry's `id`/URL slug instead of the filename (Astro's glob loader default). Files keep a date-prefixed name (e.g. `2026-08-11-....md`) for readability; the route comes from `slug`. Pipeline-generated posts always carry the source repo's name as the slug prefix and as the title prefix (`ansina-…` / `"Ansina: …"`, for SEO) — enforced by `prepare-post.sh`, not just requested of the model. No milestone numbers (`M0`, `M9`…) in slugs or titles.
 - `description` (optional string) — used verbatim as the page's `<meta name="description">`. **Should be set in frontmatter** (the external generator should produce it, same as `title`/`tags`) rather than relying on the fallback below — an authored one-liner beats a mechanically stripped excerpt.
 - `date` (required, coerced to a Date — accepts quoted or unquoted YAML dates)
 - `authors` (array of strings, default `[]`)
