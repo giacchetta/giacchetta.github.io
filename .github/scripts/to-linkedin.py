@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""to-linkedin.py — convert a generated blog post's Markdown body into
+"""DEPRECATED (2026-12-02): not invoked by post-on-merge.yml any more (LinkedIn
+bans AI-generated posts). Kept for possible reuse; --self-test still works.
+
+to-linkedin.py — convert a generated blog post's Markdown body into
 plain text ready to paste into LinkedIn's post composer.
 
 Why this exists: LinkedIn's composer accepts plain text only — no Markdown,

@@ -26,8 +26,8 @@ extracted here (issue #85) so any lab repo can call it without copying scripts.
 │   ├── prepare-post.sh          # strips fences/CRLF; slug from a grepped frontmatter line, PR-title fallback
 │   ├── sanitize-post.py         # backtick-wraps bare `<word>` tokens in the body (see Sanitization below)
 │   ├── push-post.sh             # clone target repo, write post_dir/, commit, push via PR (idempotent)
-│   ├── to-linkedin.py           # Markdown body → LinkedIn plain text + length lint (see LinkedIn export below)
-│   └── comment-linkedin.sh      # posts/updates that text as a comment on the post PR (idempotent)
+│   ├── to-linkedin.py           # (deprecated, unused) Markdown body → LinkedIn plain text + length lint (see LinkedIn export below)
+│   └── comment-linkedin.sh      # (deprecated, unused) posts/updates that text as a comment on the post PR (idempotent)
 └── prompts/
     ├── linkedin-post.system.md  # voice + structure + hard rules — the single source of truth (calibrated against existing posts)
     └── linkedin-post.prompt.yml # feed wiring ({{repo}}, {{pr_number}}, {{merge_date}}, {{feed}}) + interpolates system.md as {{system_prompt}} into its own system message — see "Why the system prompt is interpolated, not passed via system-prompt-file" below
@@ -180,7 +180,18 @@ guarantee, not the first line of defense. Its logic is covered by table-driven
 self-tests run as a workflow step before AI inference:
 `python3 .github/scripts/sanitize-post.py --self-test`.
 
-## LinkedIn export
+## LinkedIn export (deprecated)
+
+**Deprecated 2026-12-02.** LinkedIn now bans AI-generated posts, so the
+workflow no longer converts the post or comments LinkedIn-ready text on the
+post PR. `to-linkedin.py` and `comment-linkedin.sh` (and their self-tests) are
+kept in the repo for possible reuse. To re-enable, add back a step after
+"Push post to target repo" that runs
+`to-linkedin.py "$CLEANED_FILE" -o linkedin.txt` and then
+`comment-linkedin.sh` with `POSTS_PAT`, `TARGET_REPO`, `POST_PR_URL`,
+`CLEANED_FILE`, `STATS_LINE` and `LINKEDIN_FILE` set (see git history of
+`post-on-merge.yml` for the exact step). The rest of this section documents
+how it worked.
 
 LinkedIn's post composer accepts plain text only — no Markdown, no HTML — so
 pasting the generated `.md` post in as-is leaves literal `**stars**` and
@@ -265,8 +276,18 @@ identifiers are affected.
   `post/<slug>` branch + pull request (never a direct push to `target_repo`'s
   default branch). Merging that PR is what deploys it, via `target_repo`'s own
   build/deploy workflow.
-- **The post PR**: also carries a `<!-- linkedin-text -->` comment with the
-  LinkedIn-ready plain text — see LinkedIn export above.
+
+## Slug & title prefix (SEO)
+
+`prepare-post.sh` forces the post's slug to start with the source repo's name
+and its `title:` to start with the capitalised name — `giacchetta/ansina` →
+`ansina-…` / `Ansina: …` — so search engines relate the post to its project.
+The model is asked to do this too (`linkedin-post.system.md`, Rule 2); the
+script is the guarantee. A standalone repo-name token elsewhere in the slug is
+moved to the front, an unquoted title that gets the prefix is quoted (a bare
+`: ` would break the YAML), and the frontmatter `slug:` line is rewritten to
+match the filename. Milestone numbers (`M0`…) are kept out of slug/title by the
+prompt. If a published slug ever changes, add a 301 to `public/_redirects`.
 
 ## Idempotency
 

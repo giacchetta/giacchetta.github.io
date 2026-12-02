@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# DEPRECATED (2026-12-02): not invoked by post-on-merge.yml any more (LinkedIn bans
+# AI-generated posts). Kept for possible reuse.
+#
 # comment-linkedin.sh — post (or update) the LinkedIn-ready plain text as a
 # comment on the post PR opened by push-post.sh.
 #

@@ -1,7 +1,7 @@
 ---
 pr: "https://github.com/giacchetta/ansina/pull/46"
-slug: fail-closed-federated-access
-title: "Fail-Closed Access: Custom Roles and Federated Identity"
+slug: ansina-fail-closed-federated-access
+title: "Ansina: Fail-Closed Custom Roles and Federated Identity"
 description: "Ansina now enforces fail-closed sudo, custom role safety, expiring credentials, TOTP step-up, and OAuth 2.0/OIDC federated login."
 date: 2026-09-18
 authors: [giacchetta]

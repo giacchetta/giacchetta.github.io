@@ -1,0 +1,18 @@
+# Cloudflare Pages redirects (real HTTP 301s). Add a line whenever a published
+# blog slug changes so old URLs keep resolving and keep their SEO value.
+# Format: <old path> <new path> 301
+/blog/fail-closed-federated-access /blog/ansina-fail-closed-federated-access/ 301
+/blog/fail-closed-federated-access/ /blog/ansina-fail-closed-federated-access/ 301
+/blog/fail-closed-federated-access.md /blog/ansina-fail-closed-federated-access.md 301
+/blog/database-backed-rbac-with-sudo-enforcement /blog/ansina-database-backed-rbac-with-sudo-enforcement/ 301
+/blog/database-backed-rbac-with-sudo-enforcement/ /blog/ansina-database-backed-rbac-with-sudo-enforcement/ 301
+/blog/database-backed-rbac-with-sudo-enforcement.md /blog/ansina-database-backed-rbac-with-sudo-enforcement.md 301
+/blog/heart-daemon-measurement-and-reliability /blog/ansina-heart-daemon-measurement-and-reliability/ 301
+/blog/heart-daemon-measurement-and-reliability/ /blog/ansina-heart-daemon-measurement-and-reliability/ 301
+/blog/heart-daemon-measurement-and-reliability.md /blog/ansina-heart-daemon-measurement-and-reliability.md 301
+/blog/m0-skeleton-packaging-toolchain-configuration-logging /blog/ansina-skeleton-packaging-toolchain-configuration-logging/ 301
+/blog/m0-skeleton-packaging-toolchain-configuration-logging/ /blog/ansina-skeleton-packaging-toolchain-configuration-logging/ 301
+/blog/m0-skeleton-packaging-toolchain-configuration-logging.md /blog/ansina-skeleton-packaging-toolchain-configuration-logging.md 301
+/blog/building-ansina-dual-model-ai-runtime /blog/ansina-building-dual-model-ai-runtime/ 301
+/blog/building-ansina-dual-model-ai-runtime/ /blog/ansina-building-dual-model-ai-runtime/ 301
+/blog/building-ansina-dual-model-ai-runtime.md /blog/ansina-building-dual-model-ai-runtime.md 301
