@@ -1,0 +1,72 @@
+name: Claude Review
+
+# Fast automatic PR review by Claude Code (Haiku, low effort). Runs on ready
+# (non-draft) PRs from this repository only: fork PRs and Dependabot PRs don't
+# receive this repo's secrets, so they are skipped rather than left red.
+# Review-only: contents are read-only and the allowed tools can read the diff
+# and post comments, never commit or push.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: >-
+      ${{ !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+      actions: read # Required for Claude to read CI results on PRs
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. Be fast and concise.
+
+            This is a statically generated, English-only Astro portfolio site
+            (Bootstrap 5.3 only, no client-side frameworks, content collections
+            validated by Zod) plus a reusable post-on-merge GitHub Actions
+            pipeline (.github/workflows, .github/scripts, .github/prompts).
+
+            Focus on:
+            - Correctness bugs and anything that would fail `npm run build`
+              (invalid frontmatter, unknown `tech_stack` ids, broken imports).
+            - Security: secrets or tokens in code/workflows, script injection in
+              workflow `run:` steps, over-broad workflow permissions.
+            - Public-site leaks: the email and phone number must never appear as
+              plain text or as mailto:/tel: hrefs; no private identifiers.
+            - Blog posts: `description` set, valid frontmatter, no bare
+              `<word>` HTML-like tokens in the body, no invented claims.
+            - Violations of AGENTS.md: custom CSS beyond Bootstrap, and
+              AGENTS.md/README.md not updated to match the change.
+
+            Use inline comments only for concrete issues, and one short top-level
+            summary comment. Do not nitpick formatting.
+            This is a review only: never commit, push or edit files.
+
+          claude_args: |
+            --model claude-haiku-5-5
+            --effort low
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

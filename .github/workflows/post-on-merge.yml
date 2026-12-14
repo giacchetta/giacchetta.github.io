@@ -129,7 +129,7 @@ jobs:
           echo "::notice::Checking out post-on-merge kit at ${REF}"
 
       - name: Check out post-on-merge kit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
         with:
           repository: giacchetta/giacchetta.github.io
           ref: ${{ steps.kit_ref.outputs.ref }}
