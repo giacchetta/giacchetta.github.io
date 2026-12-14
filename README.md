@@ -144,6 +144,20 @@ PR to `main` — no deploy, just a pass/fail signal that the build still works
 (catches a Dependabot bump breaking the build, for example). It's a required
 status check on `main`.
 
+### Claude PR review
+
+`.github/workflows/claude-review.yml` posts a quick automatic review
+(Claude Haiku 5.5, low effort) on every ready PR to `main`. It is read-only
+(it can comment but never commit) and is not a required check. Drafts, fork
+PRs and Dependabot PRs are skipped.
+
+### Action pinning
+
+`.github/workflows/actions.lock` locks every GitHub Action used by the
+workflows to an exact commit. It is generated with `gh actions-lock`
+(`gh extension install github/gh-actions-lock`) and must never be edited by
+hand: re-run it after changing any `uses:` line.
+
 ---
 
 ## License
