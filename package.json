@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@astrojs/sitemap": "^3.7.3",
-    "astro-llms-md": "^2.2.2",
+    "astro-llms-md": "^3.0.4",
     "purgecss": "^8.0.0"
   }
 }
